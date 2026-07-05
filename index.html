@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rango Legal - Delivery Local</title>
+  
+  <!-- Tailwind CSS para Estilização Ágil, Moderna e Responsiva -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316', 
+              600: '#ea580c',
+              700: '#c2410c',
+              900: '#7c2d12',
+            },
+            neutral: {
+              950: '#090d16'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons para Interface Premium -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Ocultar barra de rolagem horizontal nos carrosséis */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .carousel-item {
+      scroll-snap-align: start;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased font-sans pb-24 md:pb-8">
+
+  <!-- Container principal responsivo: max-w-6xl garante excelente visualização no PC -->
+  <div id="app" class="max-w-6xl mx-auto bg-white min-h-screen shadow-xl relative flex flex-col justify-between">
+    
+    <!-- ================= SISTEMA DE NOTIFICAÇÃO TOAST ================= -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-xs space-y-2 pointer-events-none px-4"></div>
+
+    <!-- ================= CONTEÚDO PRINCIPAL ROLÁVEL ================= -->
+    <main class="flex-grow">
+      
+      <!-- ================= TELA 1: HOME (PÁGINA DE ENTRADA) ================= -->
+      <section id="view-home" class="view">
+        <!-- Header Adaptado para Computador e Celular -->
+        <header class="bg-gradient-to-r from-brand-600 to-brand-500 text-white p-4 md:px-8 sticky top-0 z-30 shadow-md">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            
+            <div class="flex items-center justify-between md:justify-start gap-4">
+              <div class="flex items-center gap-2">
+                <div class="bg-white p-1.5 rounded-full shadow-inner flex items-center justify-center">
+                  <span class="text-xl">🍔</span>
+                </div>
+                <div>
+                  <h1 class="text-lg md:text-xl font-black tracking-tight leading-none">Rango Legal</h1>
+                  <span class="text-[10px] text-orange-100 uppercase tracking-widest font-semibold">Apoio ao Comércio Local</span>
+                </div>
+              </div>
+
+              <!-- Seletor de Bairro -->
+              <button onclick="toggleCityDropdown()" class="flex items-center gap-1.5 bg-brand-700/40 px-3 py-1.5 rounded-full text-xs font-semibold hover:bg-brand-700/60 transition shadow-sm border border-brand-500/20">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                <span id="selected-city-label">Picuí - Centro</span>
+                <i data-lucide="chevron-down" class="w-3 h-3"></i>
+              </button>
+            </div>
+
+            <!-- Dropdown de Cidades / Bairros -->
+            <div id="city-dropdown" class="hidden absolute right-4 md:right-auto md:left-[320px] top-16 bg-white text-gray-800 rounded-xl shadow-xl border border-gray-100 py-1.5 w-48 z-50 animate-fadeIn text-sm">
+              <button onclick="selectCity('Picuí - Centro')" class="w-full text-left px-4 py-2 hover:bg-brand-50 flex items-center justify-between">
+                <span>Picuí - Centro</span>
+                <i data-lucide="check" class="w-4 h-4 text-brand-500 hidden" id="check-picui"></i>
+              </button>
+              <button onclick="selectCity('Picuí - Monte Santo')" class="w-full text-left px-4 py-2 hover:bg-brand-50 flex items-center justify-between">
+                <span>Picuí - Monte Santo</span>
+                <i data-lucide="check" class="w-4 h-4 text-brand-500 hidden" id="check-monte"></i>
+              </button>
+              <button onclick="selectCity('Bairro Limeira')" class="w-full text-left px-4 py-2 hover:bg-brand-50 flex items-center justify-between">
+                <span>Bairro Limeira</span>
+                <i data-lucide="check" class="w-4 h-4 text-brand-500 hidden" id="check-limeira"></i>
+              </button>
+            </div>
+
+            <!-- Barra de Busca -->
+            <div class="relative flex-grow max-w-xl">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </span>
+              <input 
+                type="text" 
+                id="search-input"
+                oninput="handleSearch(this.value)"
+                placeholder="O que você quer comer hoje?" 
+                class="w-full bg-white text-gray-900 pl-10 pr-4 py-2.5 rounded-xl text-sm border-none shadow-inner focus:ring-2 focus:ring-orange-300 focus:outline-none placeholder-gray-400"
+              >
+            </div>
+          </div>
+        </header>
+
+        <!-- Banner Promocional -->
+        <div class="px-4 md:px-8 pt-6">
+          <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-2xl p-6 shadow-sm relative overflow-hidden flex items-center justify-between">
+            <div class="z-10 max-w-[75%]">
+              <span class="bg-white/20 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Apoie os pequenos</span>
+              <h2 class="text-lg md:text-2xl font-extrabold mt-1.5 leading-tight">Marmitas e Rangos Locais com Taxa Reduzida!</h2>
+              <p class="text-xs md:text-sm text-orange-100 mt-1">Fortaleça os restaurantes do seu bairro hoje.</p>
+            </div>
+            <div class="absolute -right-4 -bottom-6 opacity-25 transform rotate-12 hidden sm:block">
+              <span class="text-8xl">🥘</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carrossel de Categorias Expandido -->
+        <div class="py-6 md:px-4">
+          <div class="flex items-center justify-between px-4 md:px-4 mb-3">
+            <h3 class="text-sm font-bold text-gray-800">Explore Categorias</h3>
+            <span class="text-xs text-brand-600 font-medium cursor-pointer hover:underline" onclick="filterCategory('')">Limpar filtro</span>
+          </div>
+          <div class="flex gap-3 overflow-x-auto px-4 pb-2 no-scrollbar scroll-smooth">
+            <button onclick="filterCategory('pizza')" id="cat-pizza" class="carousel-item flex-shrink-0 flex items-center gap-2 bg-white border border-gray-200 px-5 py-2.5 rounded-2xl hover:border-brand-500 hover:bg-brand-50 transition shadow-sm text-sm font-bold text-gray-700">
+              <span>🍕</span> Pizzas
+            </button>
+            <button onclick="filterCategory('burger')" id="cat-burger" class="carousel-item flex-shrink-0 flex items-center gap-2 bg-white border border-gray-200 px-5 py-2.5 rounded-2xl hover:border-brand-500 hover:bg-brand-50 transition shadow-sm text-sm font-bold text-gray-700">
+              <span>🍔</span> Hambúrgueres
+            </button>
+            <button onclick="filterCategory('marmita')" id="cat-marmita" class="carousel-item flex-shrink-0 flex items-center gap-2 bg-white border border-gray-200 px-5 py-2.5 rounded-2xl hover:border-brand-500 hover:bg-brand-50 transition shadow-sm text-sm font-bold text-gray-700">
+              <span>🍲</span> Marmitas
+            </button>
+            <button onclick="filterCategory('doce')" id="cat-doce" class="carousel-item flex-shrink-0 flex items-center gap-2 bg-white border border-gray-200 px-5 py-2.5 rounded-2xl hover:border-brand-500 hover:bg-brand-50 transition shadow-sm text-sm font-bold text-gray-700">
+              <span>🍰</span> Doces
+            </button>
+            <button onclick="filterCategory('panificadora')" id="cat-panificadora" class="carousel-item flex-shrink-0 flex items-center gap-2 bg-white border border-gray-200 px-5 py-2.5 rounded-2xl hover:border-brand-500 hover:bg-brand-50 transition shadow-sm text-sm font-bold text-gray-700">
+              <span>🍞</span> Panificadoras
+            </button>
+            <button onclick="filterCategory('oriental')" id="cat-oriental" class="carousel-item flex-shrink-0 flex items-center gap-2 bg-white border border-gray-200 px-5 py-2.5 rounded-2xl hover:border-brand-500 hover:bg-brand-50 transition shadow-sm text-sm font-bold text-gray-700">
+              <span>🍣</span> Oriental
+            </button>
+            <button onclick="filterCategory('pastel')" id="cat-pastel" class="carousel-item flex-shrink-0 flex items-center gap-2 bg-white border border-gray-200 px-5 py-2.5 rounded-2xl hover:border-brand-500 hover:bg-brand-50 transition shadow-sm text-sm font-bold text-gray-700">
+              <span>🥟</span> Pastéis
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de Restaurantes em Grid Responsivo -->
+        <div class="px-4 md:px-8 pb-12">
+          <h3 class="text-base font-bold text-gray-800 mb-4" id="restaurant-list-title">Restaurantes Parceiros</h3>
+          
+          <div id="restaurants-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Renderizado dinamicamente via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TELA 2: CARDÁPIO DO RESTAURANTE ================= -->
+      <section id="view-restaurant" class="view hidden">
+        <div class="relative h-56 bg-gray-900 text-white">
+          <img id="rest-cover" src="" alt="Capa" class="w-full h-full object-cover opacity-60">
+          <button onclick="navigate('home')" class="absolute top-4 left-4 bg-white/95 backdrop-blur text-gray-800 p-2 rounded-full shadow-lg hover:bg-white transition flex items-center justify-center">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <button onclick="showRestaurantInfoModal()" class="absolute top-4 right-4 bg-white/95 backdrop-blur text-gray-800 p-2 rounded-full shadow-lg hover:bg-white transition flex items-center justify-center">
+            <i data-lucide="info" class="w-4 h-4"></i>
+          </button>
+          
+          <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/90 to-transparent">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="bg-brand-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">Apoio Local</span>
+              <span class="text-xs text-orange-200 font-medium flex items-center gap-1">
+                <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i> 4.9
+              </span>
+            </div>
+            <h2 id="rest-name" class="text-2xl font-black tracking-tight">Nome do Restaurante</h2>
+          </div>
+        </div>
+
+        <div class="bg-white px-6 py-4 border-b border-gray-100 flex items-center justify-between text-sm text-gray-500 shadow-sm">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-4 h-4 text-brand-500"></i>
+            <span id="rest-time">-- min</span>
+          </div>
+          <div class="h-4 w-px bg-gray-200"></div>
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="truck" class="w-4 h-4 text-brand-500"></i>
+            <span>Entrega: <strong class="text-gray-700" id="rest-delivery">R$ --</strong></span>
+          </div>
+          <div class="h-4 w-px bg-gray-200"></div>
+          <div class="flex items-center gap-1.5 text-green-600 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            <span>Aberto agora</span>
+          </div>
+        </div>
+
+        <!-- Abas de Âncora de Categorias Internas -->
+        <div class="sticky top-0 bg-white border-b border-gray-200 z-20 shadow-sm">
+          <div class="flex gap-2 overflow-x-auto px-6 py-3 no-scrollbar scroll-smooth" id="menu-anchors">
+            <!-- Gerado dinamicamente -->
+          </div>
+        </div>
+
+        <!-- Seção de Produtos em Grid -->
+        <div id="products-container" class="p-6 space-y-8 pb-20">
+          <!-- Renderizado dinamicamente -->
+        </div>
+      </section>
+
+      <!-- ================= TELA 3: CARRINHO E CHECKOUT ================= -->
+      <section id="view-checkout" class="view hidden">
+        <header class="bg-white border-b border-gray-100 p-4 md:px-8 sticky top-0 z-30 flex items-center gap-4">
+          <button onclick="goBackFromCheckout()" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+          <h2 class="text-lg font-extrabold text-gray-800">Finalizar Pedido</h2>
+        </header>
+
+        <!-- Divisão em 2 colunas para Computador -->
+        <div class="p-4 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+          
+          <div class="space-y-6">
+            <!-- Endereço e Dados -->
+            <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-4">
+              <div class="flex items-center gap-2">
+                <span class="bg-brand-50 text-brand-600 p-1.5 rounded-lg flex items-center justify-center">
+                  <i data-lucide="map" class="w-4 h-4"></i>
+                </span>
+                <h3 class="text-sm font-bold text-gray-800">Onde entregamos seu rango?</h3>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Seu Nome</label>
+                  <input type="text" id="user-name" placeholder="Ex: Lucas Silva" class="w-full text-sm bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Telefone WhatsApp</label>
+                  <input type="tel" id="user-phone" placeholder="Ex: (83) 99999-0000" class="w-full text-sm bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Endereço de Entrega</label>
+                  <input type="text" id="user-address" placeholder="Av. Principal, 200 - Centro" class="w-full text-sm bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Ponto de Referência</label>
+                  <input type="text" id="user-ref" placeholder="Ex: Próximo ao IFPB" class="w-full text-sm bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                </div>
+              </div>
+            </div>
+
+            <!-- Forma de Pagamento -->
+            <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-4">
+              <div class="flex items-center gap-2">
+                <span class="bg-brand-50 text-brand-600 p-1.5 rounded-lg flex items-center justify-center">
+                  <i data-lucide="credit-card" class="w-4 h-4"></i>
+                </span>
+                <h3 class="text-sm font-bold text-gray-800">Forma de Pagamento</h3>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="selectPaymentMethod('pix')" id="btn-pay-pix" class="flex flex-col items-center gap-2 p-3 rounded-xl border-2 border-brand-500 bg-brand-50/50 text-brand-700 transition">
+                  <span class="text-sm font-bold">💎 Pix Online</span>
+                </button>
+                <button onclick="selectPaymentMethod('delivery')" id="btn-pay-delivery" class="flex flex-col items-center gap-2 p-3 rounded-xl border border-gray-200 hover:border-brand-500 transition text-gray-700">
+                  <span class="text-sm font-bold">🤝 Na Entrega</span>
+                </button>
+              </div>
+
+              <div id="payment-pix-details" class="bg-gradient-to-b from-gray-50 to-gray-100/50 rounded-xl p-3 border border-gray-200">
+                <p class="text-xs text-gray-600">Após finalizar, você receberá a chave Copia e Cola para pagar no seu app do banco.</p>
+              </div>
+
+              <div id="payment-delivery-details" class="hidden bg-gray-50 rounded-xl p-3 border border-gray-200 space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-gray-200 cursor-pointer text-xs">
+                    <input type="radio" name="delivery-method" value="Cartão (Maquininha)" checked onclick="toggleTrocoInput(false)">
+                    <span>Cartão</span>
+                  </label>
+                  <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-gray-200 cursor-pointer text-xs">
+                    <input type="radio" name="delivery-method" value="Dinheiro" onclick="toggleTrocoInput(true)">
+                    <span>Dinheiro</span>
+                  </label>
+                </div>
+                <div id="troco-wrapper" class="hidden">
+                  <input type="number" id="troco-valor" placeholder="Troco para quanto?" class="w-full text-xs bg-white border border-gray-200 rounded-lg px-3 py-2 focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resumo de Compra à Direita -->
+          <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-4">
+            <h3 class="text-xs font-black text-gray-400 uppercase tracking-wider">Itens Escolhidos</h3>
+            <div id="cart-items" class="divide-y divide-gray-100 max-h-[300px] overflow-y-auto pr-2 space-y-1">
+              <!-- Renderizado dinamicamente via JS -->
+            </div>
+
+            <div class="pt-4 border-t border-gray-100 space-y-2 text-sm text-gray-600">
+              <div class="flex justify-between"><span>Subtotal</span><span id="checkout-subtotal">R$ 0,00</span></div>
+              <div class="flex justify-between"><span>Taxa de Entrega</span><span id="checkout-delivery">R$ 0,00</span></div>
+              <div class="flex justify-between text-base font-bold text-gray-900 pt-2 border-t border-dashed border-gray-100">
+                <span>Total Geral</span><span id="checkout-total" class="text-brand-600">R$ 0,00</span>
+              </div>
+            </div>
+
+            <button onclick="submitOrder()" class="w-full bg-green-600 hover:bg-green-700 text-white font-extrabold text-sm py-4 rounded-2xl transition shadow-lg flex items-center justify-center gap-2 mt-4">
+              <i data-lucide="check-circle" class="w-5 h-5"></i>
+              <span>Finalizar Pedido e Enviar</span>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= TELA DE SUCESSO ================= -->
+      <section id="view-success" class="view hidden">
+        <div class="p-8 max-w-2xl mx-auto text-center space-y-6">
+          <div class="inline-flex bg-green-50 text-green-600 p-4 rounded-full border-4 border-green-100 animate-bounce">
+            <i data-lucide="sparkles" class="w-10 h-10"></i>
+          </div>
+          <h2 class="text-2xl font-black text-gray-900">Pedido Confírmado!</h2>
+
+          <!-- Ações Lado a Lado no Computador -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+            <div class="bg-brand-50 rounded-2xl p-4 border border-brand-100 space-y-3">
+              <h3 class="text-sm font-extrabold text-brand-900 flex items-center gap-1.5">
+                <i data-lucide="send" class="w-4 h-4"></i> Enviar pelo WhatsApp
+              </h3>
+              <p class="text-[11px] text-brand-700 leading-relaxed">
+                Clique no botão abaixo para enviar o pedido formatado direto para o estabelecimento comercial.
+              </p>
+              <button onclick="openWhatsApp()" class="w-full bg-green-500 hover:bg-green-600 text-white font-extrabold text-xs py-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                <i data-lucide="message-square" class="w-4 h-4"></i> Enviar via WhatsApp
+              </button>
+              <button onclick="copyOrderToClipboard()" class="w-full bg-white border border-brand-200 text-brand-700 text-xs py-2 rounded-xl hover:bg-brand-100/30 transition flex items-center justify-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Texto do Pedido
+              </button>
+            </div>
+
+            <div id="success-pix-card" class="bg-gray-50 rounded-2xl p-4 border border-gray-200 space-y-3 hidden">
+              <h4 class="text-xs font-bold text-gray-700 flex items-center gap-1">💎 Código Pix Copia e Cola</h4>
+              <div class="bg-white p-2.5 rounded border text-[10px] break-all select-all text-gray-500 font-mono" id="pix-code-field"></div>
+              <button onclick="copyPixToClipboard()" class="w-full bg-gray-800 hover:bg-gray-900 text-white text-xs font-bold py-2 rounded-xl transition flex items-center justify-center gap-1">
+                <i data-lucide="clipboard" class="w-4 h-4"></i> Copiar Código Pix
+              </button>
+            </div>
+          </div>
+
+          <!-- Painel do Sincronizador Firebase em Tempo Real -->
+          <div class="bg-gray-900 text-left rounded-2xl p-4 text-white font-mono space-y-2 shadow-inner">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-black text-green-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span> Sincronizador Firebase Live
+              </span>
+              <span id="sync-status" class="text-[9px] bg-gray-800 px-2 py-0.5 rounded text-gray-400">Iniciando...</span>
+            </div>
+            <pre id="firebase-payload-log" class="text-[10px] leading-relaxed max-h-40 overflow-y-auto no-scrollbar text-gray-300">Aguardando envio do pedido...</pre>
+          </div>
+
+          <button onclick="restartFlow()" class="text-xs text-brand-600 font-bold hover:underline">Voltar à Página Inicial</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================= RODAPÉ FLUTUANTE DO CARRINHO (RESPONSIVO) ================= -->
+    <footer id="floating-cart" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-6xl bg-white border-t border-gray-100 p-4 shadow-[0_-8px_20px_rgba(0,0,0,0.05)] z-40 flex items-center justify-between hidden">
+      <div class="flex items-center gap-3">
+        <div class="relative bg-brand-50 text-brand-600 p-3 rounded-2xl shadow-inner">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span id="cart-count-badge" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[9px] font-black w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-gray-400 font-bold uppercase block">Seu Carrinho</span>
+          <span id="cart-total-badge" class="text-sm font-black text-gray-800">R$ 0,00</span>
+        </div>
+      </div>
+      <button onclick="navigate('checkout')" class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-black px-6 py-3.5 rounded-2xl shadow-md transition flex items-center gap-1.5">
+        <span>Ver Carrinho</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </footer>
+
+    <!-- ================= MODAL: OPÇÕES DE CUSTOMIZAÇÃO ================= -->
+    <div id="modal-custom" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 animate-slideUp shadow-2xl">
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 id="modal-prod-name" class="text-lg font-black text-gray-900"></h3>
+            <p id="modal-prod-desc" class="text-xs text-gray-500 mt-1"></p>
+          </div>
+          <button onclick="closeCustomModal()" class="text-gray-400 p-1 bg-gray-100 rounded-full hover:bg-gray-200 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="modal-options" class="space-y-4"></div>
+        <div class="pt-2 flex items-center justify-between gap-4">
+          <div class="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-gray-50">
+            <button onclick="changeModalQty(-1)" class="px-3 py-2 font-bold text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition">-</button>
+            <span id="modal-qty" class="px-4 py-2 text-sm font-bold text-gray-800">1</span>
+            <button onclick="changeModalQty(1)" class="px-3 py-2 font-bold text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition">+</button>
+          </div>
+          <button id="modal-add-btn" onclick="addCustomizedToCart()" class="flex-grow bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-sm py-3.5 rounded-2xl flex items-center justify-center gap-2 transition shadow">
+            <span>Adicionar</span><span id="modal-prod-price" class="bg-brand-600 px-2 py-0.5 rounded text-xs"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: SOBRE O RESTAURANTE ================= -->
+    <div id="modal-info" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 relative shadow-2xl">
+        <button onclick="closeRestaurantInfoModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2.5">
+          <span class="bg-brand-50 text-brand-600 p-2 rounded-xl flex items-center justify-center">
+            <i data-lucide="store" class="w-5 h-5"></i>
+          </span>
+          <h3 id="modal-info-title" class="text-sm font-extrabold"></h3>
+        </div>
+        <div class="space-y-3 text-xs text-gray-600">
+          <div><span class="block font-bold text-gray-400 text-[10px] uppercase tracking-wider">Endereço</span><span id="modal-info-address"></span></div>
+          <div><span class="block font-bold text-gray-400 text-[10px] uppercase tracking-wider">Funcionamento</span><span>Terça a Domingo - 18h às 23h</span></div>
+          <div><span class="block font-bold text-gray-400 text-[10px] uppercase tracking-wider">Especialidade</span><span id="modal-info-specialty"></span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= LÓGICA DO FRONTEND & FIREBASE INTEGRADO ================= -->
+  <script type="module">
+    // Importações Diretas via ESM CDN de forma limpa e assíncrona
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'rango-legal-mvp';
+    
+    let db = null; 
+    let auth = null; 
+    let user = null;
+
+    // Inicialização segura do Firebase (Fallback se não houver config no Canvas)
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app); 
+        db = getFirestore(app);
+      } catch (err) { 
+        console.warn("Falha de rede com o Firebase. Rodando em modo local simulado.", err); 
+      }
+    }
+
+    // Autenticação Silenciosa Obrigatória (Regra 3)
+    const initAuth = async () => {
+      if (!auth) return;
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) { 
+          await signInWithCustomToken(auth, __initial_auth_token); 
+        } else { 
+          await signInAnonymously(auth); 
+        }
+      } catch (error) { 
+        console.error("Erro na autenticação Firebase:", error); 
+      }
+    };
+
+    if (auth) {
+      onAuthStateChanged(auth, (currentUser) => {
+        user = currentUser;
+        const statusLabel = document.getElementById('sync-status');
+        if (statusLabel) {
+          statusLabel.innerText = currentUser ? "Sincronizado" : "Simulação Offline";
+          statusLabel.className = `text-[9px] px-2 py-0.5 rounded ${currentUser ? 'bg-green-950 text-green-400' : 'bg-gray-800 text-gray-400'}`;
+        }
+      });
+      initAuth();
+    }
+
+    // ================= BANCO DE DADOS LOCAL (RESTAURANTES & CARDÁPIOS) =================
+    const RESTAURANTS = [
+      {
+        id: 'lanchonete-dona-rosa',
+        name: 'Lanchonete da Dona Rosa',
+        category: 'burger',
+        tags: ['Apoio Local', 'Artesanal'],
+        cover: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800',
+        deliveryTime: '30-45 min',
+        deliveryFee: 3.00,
+        phone: '5583999990001',
+        address: 'Rua Dom Pedro II, 142 - Centro, Picuí - PB',
+        specialty: 'Hambúrgueres Caseiros e Porções',
+        menu: [
+          {
+            id: 'dona-rosa-combo',
+            name: 'Combo X-Tudo + Batata',
+            desc: 'Hambúrguer de 150g, bacon crocante, queijo duplo, salada especial e porção de batatas de 120g.',
+            price: 22.00,
+            category: 'Combos',
+            customizations: [
+              { id: 'ponto-carne', title: 'Escolha o ponto da carne', required: true, options: [{ name: 'Bem Passado', price: 0 }, { name: 'Ao Ponto', price: 0 }, { name: 'Mal Passado', price: 0 }] },
+              { id: 'extras', title: 'Deseja Adicionais?', required: false, multiple: true, options: [{ name: 'Queijo Duplo', price: 2.00 }, { name: 'Bacon Extra', price: 3.50 }] }
+            ]
+          },
+          { id: 'dona-rosa-marmita', name: 'Marmita Caseira Tradicional', desc: 'Arroz, feijão de corda, macarrão, salada e proteína.', price: 15.00, category: 'Marmitas', customizations: [{ id: 'proteina', title: 'Escolha a sua carne', required: true, options: [{ name: 'Carne de Sol Acebolada', price: 0 }, { name: 'Frango Grelhado', price: 0 }] }] },
+          { id: 'dona-rosa-coca', name: 'Coca-Cola Lata 350ml', desc: 'Geladinha para acompanhar.', price: 5.00, category: 'Bebidas' }
+        ]
+      },
+      {
+        id: 'pizzaria-central',
+        name: 'Pizzaria Picuí Central',
+        category: 'pizza',
+        tags: ['Apoio Local', 'Forno a Lenha'],
+        cover: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=800',
+        deliveryTime: '40-55 min',
+        deliveryFee: 4.50,
+        phone: '5583999990002',
+        address: 'Av. Coronel José Sebastião, 45 - Centro, Picuí - PB',
+        specialty: 'Pizzas Tradicionais e Doces',
+        menu: [
+          { id: 'pizza-calabresa', name: 'Pizza Calabresa', desc: 'Molho especial, muçarela, calabresa e cebola.', price: 32.00, category: 'Pizzas', customizations: [{ id: 'borda', title: 'Adicionar Borda?', required: false, options: [{ name: 'Borda de Catupiry', price: 4.00 }, { name: 'Borda de Cheddar', price: 4.50 }] }] },
+          { id: 'pizza-doce-chocolate', name: 'Pizza Doce Chocolate', desc: 'Chocolate com raspas e morango.', price: 38.00, category: 'Pizzas Doces' },
+          { id: 'guarana-2l', name: 'Guaraná Antarctica 2L', desc: 'Para compartilhar.', price: 9.00, category: 'Bebidas' }
+        ]
+      },
+      {
+        id: 'sabor-regional',
+        name: 'Marmitaria Sabor Regional',
+        category: 'marmita',
+        tags: ['Apoio Local'],
+        cover: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=800',
+        deliveryTime: '20-30 min',
+        deliveryFee: 2.00,
+        phone: '5583999990003',
+        address: 'Rua Adauto Facundes, 10 - Centro, Picuí - PB',
+        specialty: 'Comida regional típica de Picuí',
+        menu: [
+          { id: 'marmita-carne-sol', name: 'Carne de Sol de Picuí Suprema', desc: 'Carne de sol desfiada, feijão verde e macaxeira.', price: 25.00, category: 'Especiais', customizations: [{ id: 'tamanho', title: 'Tamanho', required: true, options: [{ name: 'Média', price: 0 }, { name: 'Grande (+ R$ 5,00)', price: 5.00 }] }] }
+        ]
+      },
+      {
+        id: 'panificadora-santo-antonio',
+        name: 'Panificadora Santo Antônio',
+        category: 'panificadora',
+        tags: ['Pão Quentinho', 'Café'],
+        cover: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=800',
+        deliveryTime: '15-25 min',
+        deliveryFee: 2.50,
+        phone: '5583999990005',
+        address: 'Rua da Unidade, 50 - Centro, Picuí - PB',
+        specialty: 'Pães artesanais, bolos e tapiocas',
+        menu: [
+          { id: 'pao-frances', name: 'Saco de Pão Francês (10 un)', desc: 'Pão francês fresquinho e crocante de fermentação natural.', price: 7.00, category: 'Pães' },
+          { id: 'bolo-milho', name: 'Bolo de Milho Cremoso', desc: 'Bolo caseiro quentinho feito com milho verde de verdade.', price: 12.00, category: 'Bolos' },
+          { id: 'cafe-leite', name: 'Café com Leite 300ml', desc: 'Café coado na hora com leite integral quente.', price: 4.50, category: 'Café da Manhã' }
+        ]
+      },
+      {
+        id: 'sushi-serido',
+        name: 'Sushi Seridó Gourmet',
+        category: 'oriental',
+        tags: ['Sushis', 'Temakis'],
+        cover: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&q=80&w=800',
+        deliveryTime: '45-60 min',
+        deliveryFee: 5.00,
+        phone: '5583999990006',
+        address: 'Av. Picuí Velho, 300 - Centro, Picuí - PB',
+        specialty: 'Sushis artesanais, combinados e yakisoba',
+        menu: [
+          { id: 'combo-sushi-16', name: 'Combinado Iniciante (16 peças)', desc: '4 Hossomaki, 4 Uramaki, 4 Sashimis de Salmão e 4 Niguiris.', price: 39.90, category: 'Combinados' },
+          { id: 'temaki-salmao', name: 'Temaki Salmão Completo', desc: 'Cone de alga crocante com arroz, salada de salmão, cream cheese e cebolinha.', price: 24.90, category: 'Temakis' },
+          { id: 'yakisoba-frango', name: 'Yakisoba de Frango', desc: 'Macarrão oriental com pedaços de frango grelhados, legumes frescos e molho shoyu especial.', price: 28.00, category: 'Pratos Quentes' }
+        ]
+      },
+      {
+        id: 'pastelaria-do-china',
+        name: 'Pastelaria e Caldo de Cana do China',
+        category: 'pastel',
+        tags: ['Pastéis Gigantes', 'Frito na Hora'],
+        cover: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=800',
+        deliveryTime: '20-35 min',
+        deliveryFee: 3.00,
+        phone: '5583999990007',
+        address: 'Rua do Comércio, 75 - Centro, Picuí - PB',
+        specialty: 'Pastéis de vento gigantes super recheados',
+        menu: [
+          { id: 'pastel-gigante-carne', name: 'Pastel Gigante de Carne', desc: 'Pastel de 30cm frito na hora com recheio de carne moída bem temperada e ovos.', price: 10.00, category: 'Pastéis Salgados', customizations: [{ id: 'extra-queijo', title: 'Adicionar queijo?', required: false, options: [{ name: 'Queijo Coalho', price: 1.50 }, { name: 'Catupiry original', price: 2.00 }] }] },
+          { id: 'pastel-frango-catupiry', name: 'Pastel de Frango com Catupiry', desc: 'Pastel crocante recheado com peito de frango desfiado e catupiry cremoso.', price: 9.50, category: 'Pastéis Salgados' },
+          { id: 'caldo-cana-500', name: 'Caldo de Cana Gelado 500ml', desc: 'Moído na hora com opção de limão ou abacaxi.', price: 6.00, category: 'Bebidas' }
+        ]
+      },
+      {
+        id: 'beijinho-doce',
+        name: 'Doceria Beijinho Doce',
+        category: 'doce',
+        tags: ['Apoio Local', 'Sobremesas'],
+        cover: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&q=80&w=800',
+        deliveryTime: '15-25 min',
+        deliveryFee: 4.00,
+        phone: '5583999990004',
+        address: 'Rua Manoel Lucas, 99 - Centro, Picuí - PB',
+        specialty: 'Bolos de pote, fatias gourmet e docinhos artesanais',
+        menu: [
+          { id: 'fatia-prestigio', name: 'Fatia Bolo Prestígio', desc: 'Massa super úmida de chocolate com recheio cremoso de coco e cobertura de brigadeiro belga.', price: 12.00, category: 'Bolos' },
+          { id: 'kit-brigadeiro', name: 'Kit com 6 Brigadeiros Gourmet', desc: 'Docinhos tradicionais enrolados na hora: Brigadeiro, Beijinho e Ninho com Nutella.', price: 15.00, category: 'Kits' }
+        ]
+      }
+    ];
+
+    // ================= ESTADO GLOBAL DO APLICATIVO (SPA) =================
+    const state = {
+      currentView: 'home', 
+      activeCategory: '', 
+      searchQuery: '', 
+      selectedCity: 'Picuí - Centro',
+      selectedRestaurant: null, 
+      cart: [], 
+      deliveryInfo: { nome: '', telefone: '', endereco: '', referencia: '' },
+      paymentMethod: 'pix', 
+      deliveryMethod: 'Cartão (Maquininha)', 
+      troco: '', 
+      currentCustomizingItem: null, 
+      currentCustomizingQty: 1,
+      lastSavedOrderId: null, 
+      lastSavedOrderText: ''
+    };
+
+    // ================= ROTAS DE NAVEGAÇÃO INTERNA (SPA) =================
+    window.navigate = function(viewName) {
+      if (viewName === 'checkout') { 
+        renderCheckoutCartSummary(); 
+        fillDeliveryFormFromState(); 
+      }
+
+      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+      const targetView = document.getElementById(`view-${viewName}`);
+      if (targetView) targetView.classList.remove('hidden');
+      
+      state.currentView = viewName; 
+      window.scrollTo(0, 0);
+      
+      const floatingCart = document.getElementById('floating-cart');
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      if (totalItems > 0 && (viewName === 'home' || viewName === 'restaurant')) { 
+        floatingCart.classList.remove('hidden'); 
+      } else { 
+        floatingCart.classList.add('hidden'); 
+      }
+    };
+
+    window.goBackFromCheckout = function() {
+      if (state.selectedRestaurant) { navigate('restaurant'); } else { navigate('home'); }
+    };
+
+    // ================= SISTEMA DE FILTRO E SELEÇÃO DE BAIRRO =================
+    window.toggleCityDropdown = function() { 
+      document.getElementById('city-dropdown').classList.toggle('hidden'); 
+    };
+
+    window.selectCity = function(city) {
+      state.selectedCity = city; 
+      document.getElementById('selected-city-label').innerText = city;
+      toggleCityDropdown(); 
+      updateCitySelectorUI(); 
+      renderRestaurants(); 
+      showToast(`Cidade atualizada para: ${city}`);
+    };
+
+    function updateCitySelectorUI() {
+      ['check-picui', 'check-monte', 'check-limeira'].forEach(id => {
+        const icon = document.getElementById(id);
+        if (icon) icon.classList.add('hidden');
+      });
+      if (state.selectedCity === 'Picuí - Centro') document.getElementById('check-picui')?.classList.remove('hidden');
+      if (state.selectedCity === 'Picuí - Monte Santo') document.getElementById('check-monte')?.classList.remove('hidden');
+      if (state.selectedCity === 'Bairro Limeira') document.getElementById('check-limeira')?.classList.remove('hidden');
+    }
+
+    window.handleSearch = function(val) { 
+      state.searchQuery = val.trim().toLowerCase(); 
+      renderRestaurants(); 
+    };
+
+    window.filterCategory = function(cat) {
+      state.activeCategory = state.activeCategory === cat ? '' : cat;
+      ['pizza', 'burger', 'marmita', 'doce', 'panificadora', 'oriental', 'pastel'].forEach(c => {
+        const btn = document.getElementById(`cat-${c}`);
+        if (btn) {
+          if (state.activeCategory === c) {
+            btn.className = "carousel-item flex-shrink-0 flex items-center gap-2 bg-brand-500 text-white border-brand-500 px-5 py-2.5 rounded-2xl shadow-sm text-sm font-bold";
+          } else {
+            btn.className = "carousel-item flex-shrink-0 flex items-center gap-2 bg-white border border-gray-200 px-5 py-2.5 rounded-2xl hover:border-brand-500 hover:bg-brand-50 transition shadow-sm text-sm font-bold text-gray-700";
+          }
+        }
+      });
+      renderRestaurants();
+    };
+
+    // RENDERIZAR RESTAURANTES NA HOME
+    function renderRestaurants() {
+      const grid = document.getElementById('restaurants-grid'); 
+      if (!grid) return;
+      grid.innerHTML = '';
+      
+      const filtered = RESTAURANTS.filter(r => {
+        return (state.activeCategory ? r.category === state.activeCategory : true) &&
+               (r.name.toLowerCase().includes(state.searchQuery) || r.specialty.toLowerCase().includes(state.searchQuery));
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="text-center py-12 text-gray-400 col-span-full"><p class="text-sm font-medium">Nenhum rango encontrado.</p></div>`;
+        return;
+      }
+
+      filtered.forEach(r => {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition duration-200 cursor-pointer flex flex-col";
+        card.onclick = () => openRestaurant(r);
+        card.innerHTML = `
+          <div class="relative h-40 bg-gray-100">
+            <img src="${r.cover}" alt="${r.name}" class="w-full h-full object-cover">
+            <div class="absolute top-2 left-2 flex gap-1">
+              ${r.tags.map(t => `<span class="bg-brand-500 text-white text-[8px] font-extrabold px-2 py-0.5 rounded-full uppercase">${t}</span>`).join('')}
+            </div>
+          </div>
+          <div class="p-4 flex-grow flex flex-col justify-between">
+            <div>
+              <h4 class="text-base font-black text-gray-900 mb-1">${r.name}</h4>
+              <p class="text-xs text-gray-400 mb-4">${r.specialty}</p>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-2 border-t border-gray-50 text-gray-500">
+              <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-brand-500"></i>${r.deliveryTime}</span>
+              <span class="flex items-center gap-1 font-bold text-gray-700"><i data-lucide="truck" class="w-3.5 h-3.5 text-brand-500"></i>R$ ${r.deliveryFee.toFixed(2)}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    window.openRestaurant = function(rest) {
+      if (state.selectedRestaurant && state.selectedRestaurant.id !== rest.id && state.cart.length > 0) {
+        window.confirmClearCartCustom(() => { 
+          state.cart = []; 
+          state.selectedRestaurant = rest; 
+          loadRestaurantMenu(); 
+        }); 
+        return;
+      }
+      state.selectedRestaurant = rest; 
+      loadRestaurantMenu();
+    };
+
+    window.confirmClearCartCustom = function(confirmCallback) {
+      const modal = document.createElement('div');
+      modal.className = "fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm";
+      modal.innerHTML = `
+        <div class="bg-white rounded-2xl p-5 max-w-xs w-full text-center space-y-4 shadow-2xl">
+          <h4 class="text-sm font-extrabold text-gray-900">Mudar de estabelecimento?</h4>
+          <p class="text-xs text-gray-500">Mudar de loja limpará seu carrinho atual. Deseja prosseguir?</p>
+          <div class="flex gap-2">
+            <button id="cancel-clear" class="w-1/2 bg-gray-100 text-gray-700 text-xs py-2.5 rounded-xl">Voltar</button>
+            <button id="confirm-clear" class="w-1/2 bg-red-500 text-white text-xs py-2.5 rounded-xl">Limpar</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.querySelector('#cancel-clear').onclick = () => modal.remove();
+      modal.querySelector('#confirm-clear').onclick = () => { confirmCallback(); modal.remove(); };
+    };
+
+    function loadRestaurantMenu() {
+      const r = state.selectedRestaurant;
+      document.getElementById('rest-cover').src = r.cover;
+      document.getElementById('rest-name').innerText = r.name;
+      document.getElementById('rest-time').innerText = r.deliveryTime;
+      document.getElementById('rest-delivery').innerText = `R$ ${r.deliveryFee.toFixed(2)}`;
+
+      document.getElementById('modal-info-title').innerText = r.name;
+      document.getElementById('modal-info-address').innerText = r.address;
+      document.getElementById('modal-info-specialty').innerText = r.specialty;
+
+      const categoriesSet = new Set(r.menu.map(item => item.category));
+      const anchors = document.getElementById('menu-anchors'); 
+      if (anchors) anchors.innerHTML = '';
+      
+      categoriesSet.forEach(cat => {
+        const tab = document.createElement('a'); 
+        tab.href = `#`;
+        tab.className = "flex-shrink-0 text-xs font-bold px-4 py-2 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition";
+        tab.innerText = cat;
+        tab.onclick = (e) => {
+          e.preventDefault(); 
+          document.getElementById(`sec-${cat.replace(/\s+/g, '-')}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        anchors.appendChild(tab);
+      });
+
+      const container = document.getElementById('products-container'); 
+      if (container) container.innerHTML = '';
+      
+      categoriesSet.forEach(cat => {
+        const catSection = document.createElement('div');
+        catSection.id = `sec-${cat.replace(/\s+/g, '-')}`;
+        catSection.className = "space-y-4";
+        catSection.innerHTML = `
+          <h3 class="text-xs font-extrabold text-gray-400 uppercase tracking-wider pl-1">${cat}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        `;
+        const listDiv = catSection.querySelector('div.grid');
+        r.menu.filter(item => item.category === cat).forEach(item => {
+          const itemCard = document.createElement('div');
+          itemCard.className = "bg-white p-4 rounded-2xl border border-gray-100 shadow-xs flex justify-between gap-4 hover:border-brand-500 transition";
+          itemCard.innerHTML = `
+            <div class="flex-grow space-y-1">
+              <h4 class="text-sm font-extrabold text-gray-900">${item.name}</h4>
+              <p class="text-[11px] text-gray-400 leading-snug line-clamp-2">${item.desc || ''}</p>
+              <div class="text-sm font-black text-brand-600 pt-1">R$ ${item.price.toFixed(2)}</div>
+            </div>
+            <button onclick="handleAddToCartClick('${item.id}')" class="bg-green-600 hover:bg-green-700 text-white font-black text-xs px-4 py-2.5 rounded-xl h-fit self-center shadow transition-colors">Adicionar</button>
+          `;
+          listDiv.appendChild(itemCard);
+        });
+        container.appendChild(catSection);
+      });
+
+      navigate('restaurant'); 
+      lucide.createIcons();
+    }
+
+    window.showRestaurantInfoModal = function() { 
+      document.getElementById('modal-info').classList.remove('hidden'); 
+    };
+    window.closeRestaurantInfoModal = function() { 
+      document.getElementById('modal-info').classList.add('hidden'); 
+    };
+
+    window.handleAddToCartClick = function(itemId) {
+      const product = state.selectedRestaurant.menu.find(i => i.id === itemId); 
+      if (!product) return;
+      if (!product.customizations || product.customizations.length === 0) { 
+        addToCart(product, {}, 1); 
+        showToast(`Adicionado: ${product.name}`); 
+        return; 
+      }
+      
+      state.currentCustomizingItem = product; 
+      state.currentCustomizingQty = 1;
+      document.getElementById('modal-prod-name').innerText = product.name;
+      document.getElementById('modal-prod-desc').innerText = product.desc || '';
+      document.getElementById('modal-qty').innerText = state.currentCustomizingQty;
+      renderModalOptions(product); 
+      updateModalPrice();
+      document.getElementById('modal-custom').classList.remove('hidden');
+    };
+
+    window.closeCustomModal = function() { 
+      document.getElementById('modal-custom').classList.add('hidden'); 
+    };
+
+    function renderModalOptions(product) {
+      const optsContainer = document.getElementById('modal-options'); 
+      if (!optsContainer) return;
+      optsContainer.innerHTML = '';
+      
+      product.customizations.forEach((cust, index) => {
+        const block = document.createElement('div'); 
+        block.className = "space-y-2";
+        block.innerHTML = `<div class="bg-gray-50 p-2 rounded text-xs font-bold text-gray-700">${cust.title}</div><div class="space-y-1 pl-1"></div>`;
+        const list = block.querySelector('div:last-child');
+        cust.options.forEach(opt => {
+          const div = document.createElement('div'); 
+          div.className = "flex justify-between text-xs py-1.5 border-b border-gray-50";
+          div.innerHTML = `
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="${cust.multiple ? 'checkbox' : 'radio'}" name="cust-${index}" value="${opt.name}" data-price="${opt.price}" onchange="updateModalPrice()" class="w-4 h-4 text-brand-500 border-gray-300 rounded focus:ring-brand-500"> 
+              <span>${opt.name}</span>
+            </label>
+            ${opt.price > 0 ? `<span class="text-green-600 font-bold">+ R$ ${opt.price.toFixed(2)}</span>` : ''}
+          `;
+          list.appendChild(div);
+        });
+        optsContainer.appendChild(block);
+      });
+    }
+
+    window.changeModalQty = function(change) {
+      state.currentCustomizingQty = Math.max(1, state.currentCustomizingQty + change);
+      document.getElementById('modal-qty').innerText = state.currentCustomizingQty; 
+      updateModalPrice();
+    };
+
+    window.updateModalPrice = function() {
+      let extraPrice = 0;
+      if (state.currentCustomizingItem?.customizations) {
+        state.currentCustomizingItem.customizations.forEach((c, idx) => {
+          document.querySelectorAll(`input[name="cust-${idx}"]:checked`).forEach(i => extraPrice += parseFloat(i.dataset.price || '0'));
+        });
+      }
+      const total = (state.currentCustomizingItem.price + extraPrice) * state.currentCustomizingQty;
+      document.getElementById('modal-prod-price').innerText = `R$ ${total.toFixed(2)}`;
+    };
+
+    window.addCustomizedToCart = function() {
+      const product = state.currentCustomizingItem; 
+      if (!product) return;
+      const selections = [];
+      product.customizations.forEach((cust, index) => {
+        const chosen = [];
+        document.querySelectorAll(`input[name="cust-${index}"]:checked`).forEach(i => {
+          chosen.push({ name: i.value, price: parseFloat(i.dataset.price) });
+        });
+        selections.push({ title: cust.title, chosen });
+      });
+      addToCart(product, selections, state.currentCustomizingQty); 
+      closeCustomModal(); 
+      showToast(`Adicionado: ${product.name}`);
+    };
+
+    function addToCart(product, customizations = {}, qty = 1) {
+      const customHash = JSON.stringify(customizations);
+      const existing = state.cart.find(item => item.product.id === product.id && item.customHash === customHash);
+      if (existing) { 
+        existing.qty += qty; 
+      } else { 
+        state.cart.push({ id: `${product.id}-${Date.now()}`, product, customizations, customHash, qty }); 
+      }
+      renderCartUI();
+    }
+
+    window.updateCartQty = function(cartItemId, change) {
+      const item = state.cart.find(i => i.id === cartItemId); 
+      if (!item) return;
+      item.qty += change; 
+      if (item.qty < 1) state.cart = state.cart.filter(i => i.id !== cartItemId);
+      renderCartUI(); 
+      renderCheckoutCartSummary();
+    };
+
+    function renderCartUI() {
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      let subtotal = 0;
+      state.cart.forEach(i => { 
+        let ext = 0; 
+        if (Array.isArray(i.customizations)) i.customizations.forEach(s => s.chosen.forEach(o => ext += o.price)); 
+        subtotal += (i.product.price + ext) * i.qty; 
+      });
+      document.getElementById('cart-count-badge').innerText = totalItems;
+      document.getElementById('cart-total-badge').innerText = `R$ ${subtotal.toFixed(2)}`;
+      
+      const floatingCart = document.getElementById('floating-cart');
+      if (totalItems > 0 && (state.currentView === 'home' || state.currentView === 'restaurant')) { 
+        floatingCart.classList.remove('hidden'); 
+      } else { 
+        floatingCart.classList.add('hidden'); 
+      }
+    }
+
+    function renderCheckoutCartSummary() {
+      const itemsContainer = document.getElementById('cart-items'); 
+      if (!itemsContainer) return;
+      itemsContainer.innerHTML = '';
+      
+      if (state.cart.length === 0) { 
+        navigate('home'); 
+        return; 
+      }
+      
+      let subtotal = 0;
+      state.cart.forEach(item => {
+        let ext = 0; 
+        if (Array.isArray(item.customizations)) item.customizations.forEach(s => s.chosen.forEach(o => ext += o.price));
+        const cost = (item.product.price + ext) * item.qty; 
+        subtotal += cost;
+        
+        const row = document.createElement('div'); 
+        row.className = "py-3 flex items-start justify-between gap-3 text-xs border-b border-gray-100 last:border-b-0";
+        row.innerHTML = `
+          <div class="flex-grow space-y-0.5">
+            <h4 class="font-bold text-gray-800">${item.product.name}</h4>
+            <div class="text-brand-600 font-semibold">R$ ${(item.product.price + ext).toFixed(2)} un</div>
+          </div>
+          <div class="flex flex-col items-end gap-1.5 flex-shrink-0">
+            <span class="font-black text-gray-900 font-mono">R$ ${cost.toFixed(2)}</span>
+            <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-gray-50">
+              <button onclick="updateCartQty('${item.id}', -1)" class="px-2 py-0.5 hover:bg-gray-200 text-gray-500 font-black transition">-</button>
+              <span class="px-2 font-bold text-gray-700">${item.qty}</span>
+              <button onclick="updateCartQty('${item.id}', 1)" class="px-2 py-0.5 hover:bg-gray-200 text-gray-500 font-black transition">+</button>
+            </div>
+          </div>
+        `;
+        itemsContainer.appendChild(row);
+      });
+      const fee = state.selectedRestaurant ? state.selectedRestaurant.deliveryFee : 0;
+      document.getElementById('checkout-subtotal').innerText = `R$ ${subtotal.toFixed(2)}`;
+      document.getElementById('checkout-delivery').innerText = `R$ ${fee.toFixed(2)}`;
+      document.getElementById('checkout-total').innerText = `R$ ${(subtotal + fee).toFixed(2)}`;
+    }
+
+    function loadDeliveryInfo() { 
+      try { 
+        const saved = localStorage.getItem('rango_legal_delivery'); 
+        if (saved) state.deliveryInfo = JSON.parse(saved); 
+      } catch (e) {} 
+    }
+
+    function saveDeliveryInfoToStorage() {
+      state.deliveryInfo.nome = document.getElementById('user-name').value;
+      state.deliveryInfo.telefone = document.getElementById('user-phone').value;
+      state.deliveryInfo.endereco = document.getElementById('user-address').value;
+      state.deliveryInfo.referencia = document.getElementById('user-ref').value;
+      try { localStorage.setItem('rango_legal_delivery', JSON.stringify(state.deliveryInfo)); } catch (e) {}
+    }
+
+    function fillDeliveryFormFromState() {
+      document.getElementById('user-name').value = state.deliveryInfo.nome || '';
+      document.getElementById('user-phone').value = state.deliveryInfo.telefone || '';
+      document.getElementById('user-address').value = state.deliveryInfo.endereco || '';
+      document.getElementById('user-ref').value = state.deliveryInfo.referencia || '';
+    }
+
+    window.selectPaymentMethod = function(method) {
+      state.paymentMethod = method;
+      document.getElementById('payment-pix-details').classList.toggle('hidden', method !== 'pix');
+      document.getElementById('payment-delivery-details').classList.toggle('hidden', method === 'pix');
+    };
+
+    window.toggleTrocoInput = function(show) { 
+      document.getElementById('troco-wrapper').classList.toggle('hidden', !show); 
+    };
+
+    window.submitOrder = async function() {
+      saveDeliveryInfoToStorage();
+      const { nome, telefone, endereco, referencia } = state.deliveryInfo;
+      if (!nome || !telefone || !endereco) { 
+        showToast("⚠️ Preencha Nome, Telefone e Endereço!"); 
+        return; 
+      }
+
+      let subtotalVal = 0;
+      state.cart.forEach(i => { 
+        let e = 0; 
+        if (Array.isArray(i.customizations)) i.customizations.forEach(s => s.chosen.forEach(o => e += o.price)); 
+        subtotalVal += (i.product.price + e) * i.qty; 
+      });
+      const entregaVal = state.selectedRestaurant?.deliveryFee || 0;
+      
+      const orderData = { 
+        orderId: `ORD-${Math.floor(1000 + Math.random() * 9000)}`, 
+        status: 'pendente', 
+        createdAt: new Date().toISOString(), 
+        client: state.deliveryInfo, 
+        financial: { 
+          subtotal: subtotalVal, 
+          delivery: entregaVal, 
+          total: subtotalVal + entregaVal, 
+          payment: state.paymentMethod === 'pix' ? 'Pix Online' : state.deliveryMethod 
+        } 
+      };
+
+      const logBox = document.getElementById('firebase-payload-log');
+      if (db && user) {
+        try {
+          const orderRef = doc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'));
+          await setDoc(orderRef, orderData);
+          logBox.innerText = `Sucesso Firestore!\nID Doc: ${orderRef.id}\n\nPayload:\n${JSON.stringify(orderData, null, 2)}`;
+        } catch (e) { 
+          logBox.innerText = `Offline Simulation:\n${JSON.stringify(orderData, null, 2)}`; 
+        }
+      } else { 
+        logBox.innerText = `Simulação Local (Sem Firebase Configurado):\n${JSON.stringify(orderData, null, 2)}`; 
+      }
+
+      state.lastSavedOrderText = `🤖 *Novo Pedido - Rango Legal!*\n\n📍 *Cliente:* ${nome} (${telefone})\n🏠 *Endereço:* ${endereco}\n\n💰 *Total:* R$ ${(subtotalVal + entregaVal).toFixed(2)}`;
+      
+      document.getElementById('pix-code-field').innerText = `00020101021226870014br.gov.bcb.pix2565pix.rango.legal/rango-${orderData.orderId}`;
+      document.getElementById('success-pix-card').classList.toggle('hidden', state.paymentMethod !== 'pix');
+      state.cart = []; 
+      renderCartUI(); 
+      navigate('success');
+    };
+
+    window.openWhatsApp = function() { 
+      window.open(`https://api.whatsapp.com/send?phone=${state.selectedRestaurant?.phone || ''}&text=${encodeURIComponent(state.lastSavedOrderText)}`, '_blank'); 
+    };
+    
+    window.copyOrderToClipboard = function() { copyTextFallback(state.lastSavedOrderText); };
+    window.copyPixToClipboard = function() { copyTextFallback(document.getElementById('pix-code-field').innerText); };
+    window.restartFlow = function() { state.selectedRestaurant = null; navigate('home'); };
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea"); 
+      ta.value = text; 
+      document.body.appendChild(ta); 
+      ta.select(); 
+      document.execCommand('copy'); 
+      ta.remove(); 
+      showToast("📋 Copiado para transferência!");
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container'); 
+      if (!container) return;
+      const t = document.createElement('div');
+      t.className = "bg-gray-900/95 text-white text-xs px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-2 animate-fadeIn"; 
+      t.innerText = msg; 
+      container.appendChild(t); 
+      setTimeout(() => {
+        t.style.opacity = '0';
+        setTimeout(() => t.remove(), 300);
+      }, 3000);
+    }
+
+    // Inicialização direta do App garantida assim que o script é carregado
+    loadDeliveryInfo(); 
+    renderRestaurants(); 
+    renderCartUI(); 
+    navigate('home'); 
+    lucide.createIcons(); 
+    updateCitySelectorUI();
+  </script>
+</body>
+</html>
